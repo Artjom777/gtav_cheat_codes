@@ -1,22 +1,40 @@
 :root {
   --bg: #0b0b0d;
   --card: #2c2c2f;
-  --card-2: #242427;
-  --text: #f2f2f3;
-  --muted: #a5a5aa;
+  --text: #f4f4f5;
+  --muted: #a1a1a7;
   --accent: #a9c1f2;
   --accent-text: #16233c;
   --line: #35353a;
-  --radius: 18px;
+
+  /* PlayStation */
+  --ps-cross: #4f95e8;
+  --ps-circle: #e2534e;
+  --ps-square: #e07bb0;
+  --ps-triangle: #4fb35c;
+
+  /* Xbox */
+  --xb-a: #6cc24a;
+  --xb-b: #e2534e;
+  --xb-x: #4f95e8;
+  --xb-y: #f2c033;
 }
 
 * { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
 
 html, body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: "Roboto", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 16px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -34,25 +52,25 @@ body {
 .topbar {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 18px 18px 10px;
+  gap: 6px;
+  padding: 14px 12px 8px 16px;
 }
 
 .topbar h1 {
   flex: 1;
   margin: 0;
-  font-size: 26px;
+  font-size: 27px;
   font-weight: 500;
-  letter-spacing: .2px;
+  letter-spacing: -0.2px;
 }
 
-.topbar-actions { display: flex; gap: 4px; }
+.topbar-actions { display: flex; }
 
 .icon-btn {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 46px;
+  height: 46px;
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -61,16 +79,15 @@ body {
   cursor: pointer;
 }
 
-.icon-btn:active { background: #1c1c1f; }
-.icon-btn svg { width: 24px; height: 24px; fill: currentColor; }
-#favBtn svg { fill: none; stroke: currentColor; stroke-width: 1.8; }
-#favBtn[aria-pressed="true"] svg { fill: var(--accent); stroke: var(--accent); }
+.icon-btn:active { background: #1b1b1e; }
+.icon-btn svg { width: 25px; height: 25px; fill: currentColor; }
+#favBtn[aria-pressed="true"] { color: var(--accent); }
 
 /* Вкладки */
 .tabs {
   display: flex;
-  gap: 4px;
-  padding: 0 6px;
+  gap: 2px;
+  padding: 0 4px;
   overflow-x: auto;
   scrollbar-width: none;
   border-bottom: 1px solid var(--line);
@@ -83,13 +100,15 @@ body {
 
 .tab {
   flex: 1 0 auto;
-  padding: 14px 12px 12px;
+  padding: 15px 12px 13px;
   border: 0;
   border-bottom: 3px solid transparent;
   background: transparent;
   color: var(--muted);
+  font-family: inherit;
   font-size: 15px;
   font-weight: 600;
+  letter-spacing: 0.1px;
   white-space: nowrap;
   cursor: pointer;
 }
@@ -105,15 +124,15 @@ body {
 .card-wrap { position: relative; }
 
 .card {
-  position: relative;
+  display: block;
   width: 100%;
   text-align: left;
-  padding: 16px 46px 16px 16px;
+  padding: 16px 48px 16px 16px;
   border: 0;
-  border-radius: var(--radius);
+  border-radius: 18px;
   background: var(--card);
   color: var(--text);
-  font: inherit;
+  font-family: inherit;
   cursor: pointer;
 }
 
@@ -121,63 +140,111 @@ body {
 
 .card h3 {
   margin: 0 0 6px;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
+  letter-spacing: 0.1px;
+  line-height: 1.3;
 }
 
 .card p {
-  margin: 0 0 10px;
-  font-size: 14px;
-  line-height: 1.35;
+  margin: 0 0 12px;
+  font-size: 14.5px;
+  line-height: 1.4;
   color: var(--muted);
 }
 
-.card code {
-  font: 600 14px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  color: var(--text);
+.card .code {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-family: "Roboto Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 14.5px;
+  font-weight: 600;
   word-break: break-word;
 }
 
+/* Значки PlayStation и Xbox */
+.sym {
+  font-family: inherit;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1;
+}
+.sym.ps-cross { color: var(--ps-cross); }
+.sym.ps-circle { color: var(--ps-circle); }
+.sym.ps-square { color: var(--ps-square); }
+.sym.ps-triangle { color: var(--ps-triangle); }
+
+.xb {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  color: #0b0b0d;
+}
+.xb-a { background: var(--xb-a); }
+.xb-b { background: var(--xb-b); color: #fff; }
+.xb-x { background: var(--xb-x); color: #fff; }
+.xb-y { background: var(--xb-y); }
+
+.pill {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: #45454b;
+  color: #eee;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+.arrow { color: var(--muted); font-size: 15px; }
+
 .star {
   position: absolute;
-  top: 10px;
-  right: 8px;
+  top: 8px;
+  right: 6px;
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   padding: 0;
   border: 0;
+  border-radius: 50%;
   background: transparent;
   color: var(--muted);
   cursor: pointer;
 }
-.star svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; }
-.star[aria-pressed="true"] svg { fill: var(--accent); stroke: var(--accent); }
+.star svg { width: 21px; height: 21px; fill: currentColor; }
+.star[aria-pressed="true"] { color: var(--accent); }
 
 .empty {
-  margin: 40px 24px;
+  margin: 44px 28px;
   text-align: center;
   color: var(--muted);
-  font-size: 14px;
-  line-height: 1.4;
+  font-size: 15px;
+  line-height: 1.45;
 }
 
 /* Настройки */
-.settings-body { padding: 6px 0 40px; }
+.settings-body { padding: 4px 0 40px; }
 
 .row {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
   width: 100%;
-  padding: 14px 18px;
+  padding: 16px 20px;
   border: 0;
   background: transparent;
   color: var(--text);
-  font: inherit;
+  font-family: inherit;
   text-align: left;
-  text-decoration: none;
   cursor: pointer;
 }
 
@@ -186,49 +253,15 @@ body {
 .row-icon {
   display: grid;
   place-items: center;
-  flex: 0 0 30px;
-  height: 30px;
-  color: #d9d9dc;
+  flex: 0 0 28px;
+  height: 28px;
+  color: #e4e4e7;
 }
-.row-icon svg { width: 26px; height: 26px; fill: currentColor; }
+.row-icon svg { width: 27px; height: 27px; fill: currentColor; }
 
-.row-text { display: flex; flex-direction: column; gap: 2px; }
-.row-title { font-size: 17px; font-weight: 600; }
-.row-sub { font-size: 15px; color: var(--muted); }
-
-.section-title {
-  margin: 22px 18px 6px;
-  font-size: 15px;
-  font-weight: 700;
-  color: #8fa6d8;
-}
-
-.footer-links {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px 26px;
-  margin-top: 34px;
-  padding: 0 18px;
-}
-
-.link {
-  padding: 6px;
-  border: 0;
-  background: transparent;
-  color: #8fa6d8;
-  font: inherit;
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.version {
-  margin: 18px 0 0;
-  text-align: center;
-  color: var(--muted);
-  font-size: 14px;
-}
+.row-text { display: flex; flex-direction: column; gap: 1px; }
+.row-title { font-size: 18px; font-weight: 600; letter-spacing: 0.1px; }
+.row-sub { font-size: 15.5px; color: var(--muted); }
 
 /* Нижнее меню */
 .sheet-backdrop {
@@ -237,7 +270,7 @@ body {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  background: rgba(0, 0, 0, .6);
+  background: rgba(0, 0, 0, .62);
   z-index: 20;
   animation: fade .12s ease-out;
 }
@@ -255,8 +288,9 @@ body {
 
 .sheet h2 {
   margin: 0 0 20px;
-  font-size: 24px;
+  font-size: 25px;
   font-weight: 600;
+  letter-spacing: -0.1px;
   text-align: center;
 }
 
@@ -269,8 +303,8 @@ body {
   border-radius: 999px;
   background: var(--accent);
   color: var(--accent-text);
-  font: inherit;
-  font-size: 16px;
+  font-family: inherit;
+  font-size: 16.5px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -280,14 +314,6 @@ body {
   background: transparent;
   color: var(--accent);
   border: 1px solid var(--line);
-}
-
-.sheet-text {
-  margin: 0 0 20px;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.45;
-  text-align: left;
 }
 
 @keyframes rise { from { transform: translateY(16px); opacity: .6; } }
@@ -302,9 +328,9 @@ body {
   margin: 0;
   padding: 10px 18px;
   border-radius: 999px;
-  background: #f2f2f3;
+  background: #f4f4f5;
   color: #111;
-  font-size: 14px;
+  font-size: 14.5px;
   font-weight: 600;
   z-index: 30;
   pointer-events: none;

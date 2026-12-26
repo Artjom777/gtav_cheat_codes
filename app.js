@@ -24,22 +24,8 @@
   var sheet = $("sheet"), sheetTitle = $("sheetTitle"), sheetActions = $("sheetActions");
   var toastEl = $("toast");
 
-  var INFO = {
-    about: {
-      title: "О приложении",
-      text: "Коды ГТА V — справочник чит-кодов для одиночной игры GTA V. Коды работают только в сюжетном режиме и отключают достижения. Перед вводом сделайте сохранение игры."
-    },
-    privacy: {
-      title: "Политика конфиденциальности",
-      text: "Приложение не собирает личные данные и не отправляет их на сервер. Выбранная платформа, язык и избранные коды хранятся только на вашем устройстве."
-    },
-    "privacy-options": {
-      title: "Параметры конфиденциальности",
-      text: "Приложение хранит на устройстве только настройки: платформу, язык и список избранного. Эти данные можно удалить, очистив данные приложения."
-    }
-  };
-
   var LANGUAGES = ["System Default", "Русский", "English"];
+  var PS_SIGNS = { "✕": "ps-cross", "○": "ps-circle", "□": "ps-square", "△": "ps-triangle" };
 
   function platformLabel() {
     for (var i = 0; i < PLATFORMS.length; i++) {
@@ -59,6 +45,29 @@
     });
   }
 
+  /** Кнопка геймпада: цветной значок вместо буквы. */
+  function tokenHtml(token) {
+    if (state.platform === "ps") {
+      if (PS_SIGNS[token]) return '<span class="sym ' + PS_SIGNS[token] + '">' + token + "</span>";
+      if (/^[LR][123]$/.test(token)) return '<span class="pill">' + token + "</span>";
+      return '<span class="arrow">' + escapeHtml(token) + "</span>";
+    }
+    if (state.platform === "xbox") {
+      if (/^[ABXY]$/.test(token)) {
+        return '<span class="xb xb-' + token.toLowerCase() + '">' + token + "</span>";
+      }
+      if (/^[LR][BST]$/.test(token)) return '<span class="pill">' + token + "</span>";
+      return '<span class="arrow">' + escapeHtml(token) + "</span>";
+    }
+    return escapeHtml(token);
+  }
+
+  function codeHtml(cheat) {
+    var code = codeFor(cheat);
+    if (state.platform !== "ps" && state.platform !== "xbox") return escapeHtml(code);
+    return code.split(" ").map(tokenHtml).join(" ");
+  }
+
   function favKey(cat, index) { return cat + ":" + index; }
 
   function render() {
@@ -72,13 +81,13 @@
         items.push(
           '<div class="card-wrap">' +
             '<button class="card" data-code="' + escapeHtml(codeFor(cheat)) + '">' +
-              '<h3>' + escapeHtml(cheat.t) + "</h3>" +
+              "<h3>" + escapeHtml(cheat.t) + "</h3>" +
               "<p>" + escapeHtml(cheat.d) + "</p>" +
-              "<code>" + escapeHtml(codeFor(cheat)) + "</code>" +
+              '<div class="code">' + codeHtml(cheat) + "</div>" +
             "</button>" +
-            '<button class="star" data-fav="' + key + '" aria-pressed="' + (state.favs[key] ? "true" : "false") +
-              '" aria-label="Избранное">' +
-              '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9L12 3z"/></svg>' +
+            '<button class="star" data-fav="' + key + '" aria-pressed="' +
+              (state.favs[key] ? "true" : "false") + '" aria-label="Избранное">' +
+              '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 9.24l-7.19-.62L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.63-7.03L22 9.24zM12 15.4l-3.76 2.27 1-4.28-3.32-2.88 4.38-.38L12 6.1l1.71 4.04 4.38.38-3.32 2.88 1 4.28L12 15.4z"/></svg>' +
             "</button>" +
           "</div>"
         );
@@ -122,35 +131,25 @@
 
   function openSheet(kind) {
     sheetActions.innerHTML = "";
-    var buttons = [];
+    sheetTitle.textContent = kind === "language" ? "Язык" : "Выберите платформу";
 
-    if (kind === "platform") {
-      sheetTitle.textContent = "Выберите платформу";
-      buttons = PLATFORMS.map(function (p) {
-        return { label: p.label, action: function () { setPlatform(p.id); } };
-      });
-    } else if (kind === "language") {
-      sheetTitle.textContent = "Язык";
-      buttons = LANGUAGES.map(function (lang) {
-        return { label: lang, action: function () { setLanguage(lang); } };
+    var options = [];
+    if (kind === "language") {
+      LANGUAGES.forEach(function (lang) {
+        options.push({ label: lang, action: function () { setLanguage(lang); } });
       });
     } else {
-      var info = INFO[kind] || INFO.about;
-      sheetTitle.textContent = info.title;
-      var p = document.createElement("p");
-      p.className = "sheet-text";
-      p.textContent = info.text;
-      sheetActions.appendChild(p);
-      buttons = [{ label: "Закрыть", action: closeSheet, ghost: true }];
+      PLATFORMS.forEach(function (p) {
+        options.push({ label: p.label, action: function () { setPlatform(p.id); } });
+      });
     }
 
-    buttons.forEach(function (item) {
+    options.forEach(function (item) {
       var btn = document.createElement("button");
       btn.type = "button";
       btn.textContent = item.label;
-      if (item.ghost) btn.className = "ghost";
-      if (kind === "platform" && item.label === platformLabel()) btn.style.background = "#c9d8f7";
-      if (kind === "language" && item.label === state.lang) btn.style.background = "#c9d8f7";
+      var current = kind === "language" ? item.label === state.lang : item.label === platformLabel();
+      if (current) btn.style.background = "#c9d8f7";
       btn.addEventListener("click", item.action);
       sheetActions.appendChild(btn);
     });
@@ -195,6 +194,27 @@
     render();
   }
 
+  function openSettings() {
+    home.hidden = true;
+    settings.hidden = false;
+    window.scrollTo(0, 0);
+  }
+
+  function openHome() {
+    settings.hidden = true;
+    home.hidden = false;
+    closeSheet();
+    window.scrollTo(0, 0);
+  }
+
+  /* Возврат назад: меню, потом главный экран, потом выход. */
+  window.__androidBack = function () {
+    if (!sheet.hidden) { closeSheet(); return true; }
+    if (!settings.hidden) { openHome(); return true; }
+    if (state.favOnly) { setTab(state.tab); return true; }
+    return false;
+  };
+
   /* События */
   tabs.addEventListener("click", function (event) {
     var tab = event.target.closest(".tab");
@@ -219,25 +239,14 @@
       Array.prototype.forEach.call(tabs.children, function (tab) {
         tab.setAttribute("aria-selected", "false");
       });
-      empty.textContent = "Здесь пока нет кодов. Нажмите звезду на любой карточке, чтобы добавить код в избранное.";
     } else {
       setTab(state.tab);
     }
     render();
   });
 
-  $("settingsBtn").addEventListener("click", function () {
-    home.hidden = true;
-    settings.hidden = false;
-    window.scrollTo(0, 0);
-  });
-
-  $("backBtn").addEventListener("click", function () {
-    settings.hidden = true;
-    home.hidden = false;
-    closeSheet();
-    window.scrollTo(0, 0);
-  });
+  $("settingsBtn").addEventListener("click", openSettings);
+  $("backBtn").addEventListener("click", openHome);
 
   settings.addEventListener("click", function (event) {
     var row = event.target.closest("[data-open]");

@@ -14,6 +14,7 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.ValueCallback;
 
 public class MainActivity extends Activity {
 
@@ -68,11 +69,19 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (web != null && web.canGoBack()) {
-            web.goBack();
+        if (web == null) {
+            super.onBackPressed();
             return;
         }
-        super.onBackPressed();
+        // Спрашиваем страницу: меню, настройки и избранное закрываются внутри приложения.
+        web.evaluateJavascript(
+                "window.__androidBack ? window.__androidBack() : false",
+                new ValueCallback<String>() {
+                    @Override
+                    public void onReceiveValue(String handled) {
+                        if (!"true".equals(handled)) finish();
+                    }
+                });
     }
 
     @Override
