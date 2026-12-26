@@ -7,6 +7,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.webkit.JavascriptInterface;
@@ -97,6 +98,20 @@ public class MainActivity extends Activity {
     }
 
     private class Bridge {
+        /** Основной цвет Material You из системы (Android 12 и выше). */
+        @JavascriptInterface
+        public String systemColor() {
+            int color = Color.parseColor("#4a7bd0");
+            if (Build.VERSION.SDK_INT >= 31) {
+                try {
+                    color = getResources().getColor(android.R.color.system_accent1_200, getTheme());
+                } catch (Exception ignored) {
+                    // нет системного цвета – остаётся цвет по умолчанию
+                }
+            }
+            return String.format("#%06x", 0xFFFFFF & color);
+        }
+
         @JavascriptInterface
         public void copy(String text) {
             ClipboardManager manager =
