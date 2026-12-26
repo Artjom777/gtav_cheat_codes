@@ -265,11 +265,16 @@
     return code.split(" ").map(tokenHtml).join(" ");
   }
 
-  /** Вторая строка: код ПК, если кнопок для консоли нет. */
+  /** Вторая строка: коды всех платформ, если кнопок для консоли нет. */
   function subHtml(cheat) {
     if (state.platform === "pc" || cheat.ps || cheat.xbox || !cheat.old) return "";
-    var value = cheat.pc ? escapeHtml(cheat.pc) : t("noCode");
-    return '<span class="code-sub">' + t("pcLabel") + ": " + value + "</span>";
+    var pc = cheat.pc ? escapeHtml(cheat.pc) : t("noCode");
+    var parts = [
+      "PlayStation: " + escapeHtml(cheat.ps || cheat.phone),
+      "Xbox: " + escapeHtml(cheat.xbox || cheat.phone),
+      t("pcLabel") + ": " + pc
+    ];
+    return '<span class="code-sub">' + parts.join(" · ") + "</span>";
   }
 
   /** Пометка: кода нет на PS3 и Xbox 360. */
