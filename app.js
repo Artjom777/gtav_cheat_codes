@@ -52,7 +52,6 @@
       sheetLanguage: "Язык",
       sheetTheme: "Тема",
       sheetAccent: "Основной цвет",
-      phoneOnly: "Только телефон",
       themes: { system: "Системная", light: "Светлая", dark: "Тёмная", dynamic: "Динамичная" }
     },
     en: {
@@ -80,7 +79,6 @@
       sheetLanguage: "Language",
       sheetTheme: "Theme",
       sheetAccent: "Accent color",
-      phoneOnly: "Phone only",
       themes: { system: "System", light: "Light", dark: "Dark", dynamic: "Dynamic" }
     }
   };
@@ -264,13 +262,10 @@
     return code.split(" ").map(tokenHtml).join(" ");
   }
 
-  /** Пометки: код только в телефоне и нет на PS3 и Xbox 360. */
+  /** Пометка: кода нет на PS3 и Xbox 360. */
   function noteHtml(cheat) {
-    var parts = [];
-    if (cheat.onlyPhone) parts.push('<span class="note-phone">' + t("phoneOnly") + "</span>");
-    if (cheat.old) parts.push('<span class="note-old"><s>PS3</s> <s>Xbox 360</s></span>');
-    if (!parts.length) return "";
-    return '<div class="card-note">' + parts.join("") + "</div>";
+    if (!cheat.old) return "";
+    return '<span class="code-note"><s>PS3</s> <s>Xbox 360</s></span>';
   }
 
   function favKey(cat, index) { return cat + ":" + index; }
@@ -289,8 +284,7 @@
             '<button class="card" data-code="' + escapeHtml(codeFor(cheat)) + '">' +
               "<h3>" + escapeHtml(cheatTitle(cheat)) + "</h3>" +
               "<p>" + escapeHtml(cheatDesc(cheat)) + "</p>" +
-              '<div class="code">' + codeHtml(cheat) + "</div>" +
-              noteHtml(cheat) +
+              '<div class="code">' + codeHtml(cheat) + noteHtml(cheat) + "</div>" +
             "</button>" +
             '<button class="star" data-fav="' + key + '" aria-pressed="' +
               (state.favs[key] ? "true" : "false") + '" aria-label="' + escapeHtml(t("favorites")) + '">' +

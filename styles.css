@@ -219,19 +219,16 @@ body {
   word-break: break-word;
 }
 
-/* Пометки на карточке */
-.card-note {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 12px;
-  margin-top: 10px;
+/* Пометка в строке кода */
+.code-note {
+  margin-left: auto;
+  font-family: "Roboto", system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: 13px;
   font-weight: 700;
+  color: #e2534e;
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
 }
-
-.card-note .note-phone { color: var(--muted); text-transform: uppercase; letter-spacing: .4px; }
-.card-note .note-old { color: #e2534e; text-decoration: line-through; text-decoration-thickness: 2px; }
 
 /* Значки PlayStation и Xbox */
 .sym {
