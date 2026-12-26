@@ -52,10 +52,6 @@
       sheetLanguage: "Язык",
       sheetTheme: "Тема",
       sheetAccent: "Основной цвет",
-      rowPc: "ПК",
-      rowXbox: "Xbox",
-      rowPs: "PlayStation",
-      rowPhone: "Телефон",
       themes: { system: "Системная", light: "Светлая", dark: "Тёмная", dynamic: "Динамичная" }
     },
     en: {
@@ -83,10 +79,6 @@
       sheetLanguage: "Language",
       sheetTheme: "Theme",
       sheetAccent: "Accent color",
-      rowPc: "PC",
-      rowXbox: "Xbox",
-      rowPs: "PlayStation",
-      rowPhone: "Phone",
       themes: { system: "System", light: "Light", dark: "Dark", dynamic: "Dynamic" }
     }
   };
@@ -237,8 +229,10 @@
 
   function codeFor(cheat) {
     var key = state.platform || "phone";
-    if (key === "phone" && !cheat.phone && cheat.pc) return cheat.pc;
-    return cheat[key] || cheat.phone || cheat.pc || "";
+    if (cheat[key]) return cheat[key];
+    // Нет кнопок для PS или Xbox — показываем код ПК.
+    if ((key === "ps" || key === "xbox") && cheat.pc) return cheat.pc;
+    return cheat.phone || cheat.pc || "";
   }
 
   function escapeHtml(value) {
@@ -248,13 +242,13 @@
   }
 
   /** Кнопка геймпада: цветной значок вместо буквы. */
-  function tokenHtml(token, platform) {
-    if (platform === "ps") {
+  function tokenHtml(token) {
+    if (state.platform === "ps") {
       if (PS_SIGNS[token]) return '<span class="sym ' + PS_SIGNS[token] + '">' + token + "</span>";
       if (/^[LR][123]$/.test(token)) return '<span class="pill">' + token + "</span>";
       return '<span class="arrow">' + escapeHtml(token) + "</span>";
     }
-    if (platform === "xbox") {
+    if (state.platform === "xbox") {
       if (/^[ABXY]$/.test(token)) {
         return '<span class="xb xb-' + token.toLowerCase() + '">' + token + "</span>";
       }
@@ -264,34 +258,16 @@
     return escapeHtml(token);
   }
 
-  function codeValueHtml(code, platform) {
-    if (platform !== "ps" && platform !== "xbox") return escapeHtml(code);
-    return code.split(" ").map(function (token) { return tokenHtml(token, platform); }).join(" ");
-  }
-
-  /** Одна строка кода: подпись платформы и значение. */
-  function codeRow(label, code, platform) {
-    var current = state.platform === platform ? " is-current" : "";
-    return '<div class="code-row' + current + '">' +
-      '<span class="code-label">' + escapeHtml(label) + "</span>" +
-      '<span class="code-value">' + codeValueHtml(code, platform) + "</span>" +
-    "</div>";
+  function codeHtml(cheat) {
+    var code = codeFor(cheat);
+    if (state.platform !== "ps" && state.platform !== "xbox") return escapeHtml(code);
+    return code.split(" ").map(tokenHtml).join(" ");
   }
 
   /** Пометка: кода нет на PS3 и Xbox 360. */
   function noteHtml(cheat) {
     if (!cheat.old) return "";
     return '<span class="code-note"><s>PS3</s> <s>Xbox 360</s></span>';
-  }
-
-  /** Все коды карточки: ПК, Xbox, PlayStation и телефон. */
-  function codeHtml(cheat) {
-    var html = "";
-    if (cheat.pc) html += codeRow(t("rowPc"), cheat.pc, "pc");
-    if (cheat.xbox) html += codeRow(t("rowXbox"), cheat.xbox, "xbox");
-    if (cheat.ps) html += codeRow(t("rowPs"), cheat.ps, "ps");
-    if (cheat.phone) html += codeRow(t("rowPhone"), cheat.phone, "phone");
-    return html;
   }
 
   function favKey(cat, index) { return cat + ":" + index; }
