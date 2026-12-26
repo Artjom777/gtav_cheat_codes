@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Метка релиза, например v1.5.0"
+        description: "Метка релиза, например v1.5.1"
         required: true
-        default: "v1.5.0"
+        default: "v1.5.1"
 
 permissions:
   contents: write
@@ -65,7 +65,7 @@ jobs:
           TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
         run: |
           gh release create "$TAG" \
-            "android/app/build/outputs/apk/release/app-release.apk#gtav-cheats-1.5.0.apk" \
+            "android/app/build/outputs/apk/release/app-release.apk" \
             --title "Коды ГТА V $TAG" \
             --notes "APK для Android 5.0 и выше. Файл не в архиве: его можно сразу установить. Подпись та же, что у прошлых версий." \
             --target "$GITHUB_SHA" \
