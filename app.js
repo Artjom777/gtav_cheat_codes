@@ -7,31 +7,104 @@
   var KEY_THEME = "gtav.theme";
   var KEY_ACCENT = "gtav.accent";
 
-  var THEMES = [
-    { id: "system", label: "Системная" },
-    { id: "light", label: "Светлая" },
-    { id: "dark", label: "Тёмная" },
-    { id: "dynamic", label: "Динамичная" }
-  ];
+  var THEMES = ["system", "light", "dark", "dynamic"];
 
   var ACCENTS = [
-    { label: "Синий", hex: "#4a7bd0" },
-    { label: "Фиолетовый", hex: "#7c6bd1" },
-    { label: "Розовый", hex: "#c8689c" },
-    { label: "Красный", hex: "#c85555" },
-    { label: "Оранжевый", hex: "#c47a3c" },
-    { label: "Жёлтый", hex: "#b8942a" },
-    { label: "Зелёный", hex: "#3f9a5e" },
-    { label: "Бирюзовый", hex: "#2f939b" }
+    { ru: "Синий", en: "Blue", hex: "#4a7bd0" },
+    { ru: "Фиолетовый", en: "Purple", hex: "#7c6bd1" },
+    { ru: "Розовый", en: "Pink", hex: "#c8689c" },
+    { ru: "Красный", en: "Red", hex: "#c85555" },
+    { ru: "Оранжевый", en: "Orange", hex: "#c47a3c" },
+    { ru: "Жёлтый", en: "Yellow", hex: "#b8942a" },
+    { ru: "Зелёный", en: "Green", hex: "#3f9a5e" },
+    { ru: "Бирюзовый", en: "Teal", hex: "#2f939b" }
   ];
 
-  var LANGUAGES = ["System Default", "Русский", "English"];
+  var LANGUAGES = [
+    { id: "system", ru: "Как в системе", en: "System default" },
+    { id: "ru", ru: "Русский", en: "Русский" },
+    { id: "en", ru: "English", en: "English" }
+  ];
+
+  var STR = {
+    ru: {
+      app: "Коды ГТА V",
+      favorites: "Избранное",
+      settings: "Настройки",
+      back: "Назад",
+      tabPersona: "Персонаж",
+      tabItems: "Предметы",
+      tabTransport: "Транспорт",
+      tabWorld: "Мир",
+      empty: "Здесь пока нет кодов. Нажмите звезду на карточке, чтобы добавить код в избранное.",
+      personalization: "Персонализация",
+      appSection: "Приложение",
+      theme: "Тема",
+      accent: "Основной цвет",
+      platform: "Платформа",
+      language: "Язык",
+      notChosen: "Не выбрана",
+      copied: "Код скопирован",
+      colorApplied: "Цвет применён",
+      dynamicColor: "Как в системе",
+      custom: "Свой цвет",
+      sheetPlatform: "Выберите платформу",
+      sheetLanguage: "Язык",
+      sheetTheme: "Тема",
+      sheetAccent: "Основной цвет",
+      phoneOnly: "Только телефон",
+      themes: { system: "Системная", light: "Светлая", dark: "Тёмная", dynamic: "Динамичная" }
+    },
+    en: {
+      app: "GTA V Codes",
+      favorites: "Favorites",
+      settings: "Settings",
+      back: "Back",
+      tabPersona: "Character",
+      tabItems: "Items",
+      tabTransport: "Vehicles",
+      tabWorld: "World",
+      empty: "No codes here yet. Tap the star on a card to add it to favorites.",
+      personalization: "Personalization",
+      appSection: "App",
+      theme: "Theme",
+      accent: "Accent color",
+      platform: "Platform",
+      language: "Language",
+      notChosen: "Not selected",
+      copied: "Code copied",
+      colorApplied: "Color applied",
+      dynamicColor: "From system",
+      custom: "Custom",
+      sheetPlatform: "Choose platform",
+      sheetLanguage: "Language",
+      sheetTheme: "Theme",
+      sheetAccent: "Accent color",
+      phoneOnly: "Phone only",
+      themes: { system: "System", light: "Light", dark: "Dark", dynamic: "Dynamic" }
+    }
+  };
+
   var PS_SIGNS = { "✕": "ps-cross", "○": "ps-circle", "□": "ps-square", "△": "ps-triangle" };
+  var SHEET_TITLES = { platform: "sheetPlatform", language: "sheetLanguage", theme: "sheetTheme", accent: "sheetAccent" };
+
+  function savedLang(value) {
+    if (value === "Русский") return "ru";
+    if (value === "English") return "en";
+    for (var i = 0; i < LANGUAGES.length; i++) {
+      if (LANGUAGES[i].id === value) return value;
+    }
+    return "system";
+  }
+
+  function savedTheme(value) {
+    return THEMES.indexOf(value) >= 0 ? value : "system";
+  }
 
   var state = {
     platform: localStorage.getItem(KEY_PLATFORM) || "",
-    lang: localStorage.getItem(KEY_LANG) || "System Default",
-    theme: localStorage.getItem(KEY_THEME) || "system",
+    lang: savedLang(localStorage.getItem(KEY_LANG)),
+    theme: savedTheme(localStorage.getItem(KEY_THEME)),
     accent: localStorage.getItem(KEY_ACCENT) || ACCENTS[0].hex,
     tab: "persona",
     favOnly: false,
@@ -49,6 +122,22 @@
   var sheet = $("sheet"), sheetTitle = $("sheetTitle"), sheetActions = $("sheetActions");
   var toastEl = $("toast");
   var darkQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+
+  /** Язык интерфейса: ru, en или язык системы. */
+  function lang() {
+    if (state.lang === "ru" || state.lang === "en") return state.lang;
+    var nav = String(navigator.language || "ru").toLowerCase();
+    return nav.indexOf("ru") === 0 ? "ru" : "en";
+  }
+
+  function t(key) {
+    var table = STR[lang()];
+    return (table && table[key]) || STR.ru[key] || "";
+  }
+
+  function localized(item) {
+    return item[lang()] || item.ru;
+  }
 
   function clampColor(value) {
     return /^#[0-9a-f]{6}$/i.test(value) ? value.toLowerCase() : ACCENTS[0].hex;
@@ -88,18 +177,15 @@
   }
 
   function themeLabel() {
-    for (var i = 0; i < THEMES.length; i++) {
-      if (THEMES[i].id === state.theme) return THEMES[i].label;
-    }
-    return THEMES[0].label;
+    return t("themes")[state.theme] || t("themes").system;
   }
 
   function accentLabel() {
     var accent = clampColor(state.accent);
     for (var i = 0; i < ACCENTS.length; i++) {
-      if (ACCENTS[i].hex === accent) return ACCENTS[i].label;
+      if (ACCENTS[i].hex === accent) return localized(ACCENTS[i]);
     }
-    return "Свой цвет";
+    return t("custom");
   }
 
   function applyTheme() {
@@ -117,20 +203,36 @@
     if (meta) meta.setAttribute("content", dark ? "#0b0b0d" : "#f6f6f9");
 
     $("themeValue").textContent = themeLabel();
-    $("accentValue").textContent = state.theme === "dynamic" ? "Как в системе" : accentLabel();
+    $("accentValue").textContent = state.theme === "dynamic" ? t("dynamicColor") : accentLabel();
     $("accentDot").style.background = accent;
   }
 
   function platformLabel() {
     for (var i = 0; i < PLATFORMS.length; i++) {
-      if (PLATFORMS[i].id === state.platform) return PLATFORMS[i].label;
+      if (PLATFORMS[i].id === state.platform) return localized(PLATFORMS[i]);
     }
-    return "Не выбрана";
+    return t("notChosen");
+  }
+
+  function languageLabel() {
+    for (var i = 0; i < LANGUAGES.length; i++) {
+      if (LANGUAGES[i].id === state.lang) return localized(LANGUAGES[i]);
+    }
+    return localized(LANGUAGES[0]);
+  }
+
+  function cheatTitle(cheat) {
+    return (lang() === "en" && cheat.te) || cheat.t;
+  }
+
+  function cheatDesc(cheat) {
+    return (lang() === "en" && cheat.de) || cheat.d;
   }
 
   function codeFor(cheat) {
     var key = state.platform || "phone";
-    return cheat[key] || cheat.phone;
+    if (key === "phone" && !cheat.phone && cheat.pc) return cheat.pc;
+    return cheat[key] || cheat.phone || cheat.pc || "";
   }
 
   function escapeHtml(value) {
@@ -162,6 +264,15 @@
     return code.split(" ").map(tokenHtml).join(" ");
   }
 
+  /** Пометки: код только в телефоне и нет на PS3 и Xbox 360. */
+  function noteHtml(cheat) {
+    var parts = [];
+    if (cheat.onlyPhone) parts.push('<span class="note-phone">' + t("phoneOnly") + "</span>");
+    if (cheat.old) parts.push('<span class="note-old"><s>PS3</s> <s>Xbox 360</s></span>');
+    if (!parts.length) return "";
+    return '<div class="card-note">' + parts.join("") + "</div>";
+  }
+
   function favKey(cat, index) { return cat + ":" + index; }
 
   function render() {
@@ -176,12 +287,13 @@
         items.push(
           '<div class="card-wrap" style="animation-delay:' + Math.min(delay, 180) + 'ms">' +
             '<button class="card" data-code="' + escapeHtml(codeFor(cheat)) + '">' +
-              "<h3>" + escapeHtml(cheat.t) + "</h3>" +
-              "<p>" + escapeHtml(cheat.d) + "</p>" +
+              "<h3>" + escapeHtml(cheatTitle(cheat)) + "</h3>" +
+              "<p>" + escapeHtml(cheatDesc(cheat)) + "</p>" +
               '<div class="code">' + codeHtml(cheat) + "</div>" +
+              noteHtml(cheat) +
             "</button>" +
             '<button class="star" data-fav="' + key + '" aria-pressed="' +
-              (state.favs[key] ? "true" : "false") + '" aria-label="Избранное">' +
+              (state.favs[key] ? "true" : "false") + '" aria-label="' + escapeHtml(t("favorites")) + '">' +
               '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 9.24l-7.19-.62L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.63-7.03L22 9.24zM12 15.4l-3.76 2.27 1-4.28-3.32-2.88 4.38-.38L12 6.1l1.71 4.04 4.38.38-3.32 2.88 1 4.28L12 15.4z"/></svg>' +
             "</button>" +
           "</div>"
@@ -204,12 +316,12 @@
   function copy(text) {
     if (window.Android && typeof window.Android.copy === "function") {
       window.Android.copy(text);
-      showToast("Код скопирован");
+      showToast(t("copied"));
       return;
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(
-        function () { showToast("Код скопирован"); },
+        function () { showToast(t("copied")); },
         function () { showToast(text); }
       );
       return;
@@ -220,7 +332,7 @@
     area.style.opacity = "0";
     document.body.appendChild(area);
     area.select();
-    try { document.execCommand("copy"); showToast("Код скопирован"); }
+    try { document.execCommand("copy"); showToast(t("copied")); }
     catch (e) { showToast(text); }
     document.body.removeChild(area);
   }
@@ -240,11 +352,12 @@
     var current = clampColor(state.accent);
 
     ACCENTS.forEach(function (item) {
+      var label = localized(item);
       var swatch = document.createElement("button");
       swatch.type = "button";
       swatch.className = "swatch";
       swatch.style.background = item.hex;
-      swatch.setAttribute("aria-label", item.label);
+      swatch.setAttribute("aria-label", label);
       swatch.setAttribute("aria-pressed", item.hex === current && state.theme !== "dynamic" ? "true" : "false");
       swatch.addEventListener("click", function () { setAccent(item.hex); });
       grid.appendChild(swatch);
@@ -254,12 +367,12 @@
 
     var custom = document.createElement("label");
     custom.className = "custom-color";
-    custom.innerHTML = "<span>Свой цвет</span>";
+    custom.innerHTML = "<span>" + t("custom") + "</span>";
 
     var input = document.createElement("input");
     input.type = "color";
     input.value = current;
-    input.setAttribute("aria-label", "Свой цвет");
+    input.setAttribute("aria-label", t("custom"));
     input.addEventListener("input", function () { setAccent(input.value, true); });
     input.addEventListener("change", function () { setAccent(input.value); });
     custom.appendChild(input);
@@ -268,22 +381,21 @@
 
   function openSheet(kind) {
     sheetActions.innerHTML = "";
-    var titles = { platform: "Выберите платформу", language: "Язык", theme: "Тема", accent: "Основной цвет" };
-    sheetTitle.textContent = titles[kind] || "Выберите платформу";
+    sheetTitle.textContent = t(SHEET_TITLES[kind] || "sheetPlatform");
 
     if (kind === "theme") {
-      THEMES.forEach(function (theme) {
-        addOption(theme.label, theme.id === state.theme, function () { setTheme(theme.id); });
+      THEMES.forEach(function (id) {
+        addOption(t("themes")[id], id === state.theme, function () { setTheme(id); });
       });
     } else if (kind === "accent") {
       openAccentSheet();
     } else if (kind === "language") {
-      LANGUAGES.forEach(function (lang) {
-        addOption(lang, lang === state.lang, function () { setLanguage(lang); });
+      LANGUAGES.forEach(function (item) {
+        addOption(localized(item), item.id === state.lang, function () { setLanguage(item.id); });
       });
     } else {
       PLATFORMS.forEach(function (item) {
-        addOption(item.label, item.label === platformLabel(), function () { setPlatform(item.id); });
+        addOption(localized(item), item.id === state.platform, function () { setPlatform(item.id); });
       });
     }
 
@@ -303,11 +415,11 @@
     render();
   }
 
-  function setLanguage(lang) {
-    state.lang = lang;
-    localStorage.setItem(KEY_LANG, lang);
-    $("languageValue").textContent = lang;
+  function setLanguage(id) {
+    state.lang = savedLang(id);
+    localStorage.setItem(KEY_LANG, state.lang);
     closeSheet();
+    applyLanguage();
   }
 
   function setTheme(id) {
@@ -327,7 +439,7 @@
     applyTheme();
     if (!keepSheetOpen) {
       closeSheet();
-      showToast("Цвет применён");
+      showToast(t("colorApplied"));
     }
   }
 
@@ -376,6 +488,27 @@
     if (state.favOnly) { setTab(state.tab); return true; }
     return false;
   };
+
+  /* Язык: тексты страницы, вкладки и подписи настроек. */
+  function applyLanguage() {
+    document.documentElement.lang = lang();
+    document.title = t("app");
+
+    Array.prototype.forEach.call(document.querySelectorAll("[data-i18n]"), function (el) {
+      el.textContent = t(el.dataset.i18n);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-i18n-aria]"), function (el) {
+      el.setAttribute("aria-label", t(el.dataset.i18nAria));
+    });
+    Array.prototype.forEach.call(tabs.children, function (tab) {
+      tab.textContent = t("tab" + tab.dataset.tab.charAt(0).toUpperCase() + tab.dataset.tab.slice(1));
+    });
+
+    $("platformValue").textContent = platformLabel();
+    $("languageValue").textContent = languageLabel();
+    applyTheme();
+    render();
+  }
 
   /* События */
   tabs.addEventListener("click", function (event) {
@@ -430,9 +563,7 @@
   }
 
   /* Старт */
-  $("platformValue").textContent = platformLabel();
-  $("languageValue").textContent = state.lang;
-  applyTheme();
+  applyLanguage();
   setTab("persona");
 
   if (!state.platform) openSheet("platform");
