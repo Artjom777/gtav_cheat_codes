@@ -229,10 +229,7 @@
 
   function codeFor(cheat) {
     var key = state.platform || "phone";
-    if (cheat[key]) return cheat[key];
-    // Нет кнопок для PS или Xbox — показываем код ПК.
-    if ((key === "ps" || key === "xbox") && cheat.pc) return cheat.pc;
-    return cheat.phone || cheat.pc || "";
+    return cheat[key] || cheat.phone || cheat.pc || "";
   }
 
   function escapeHtml(value) {
@@ -281,6 +278,8 @@
       (CHEATS[cat] || []).forEach(function (cheat, index) {
         var key = favKey(cat, index);
         if (state.favOnly && !state.favs[key]) return;
+        // Кода нет на ПК — в каталоге ПК этот чит не показываем.
+        if (state.platform === "pc" && !cheat.pc) return;
         items.push(
           '<div class="card-wrap" style="animation-delay:' + Math.min(delay, 180) + 'ms">' +
             '<button class="card" data-code="' + escapeHtml(codeFor(cheat)) + '">' +
