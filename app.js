@@ -52,6 +52,8 @@
       sheetLanguage: "Язык",
       sheetTheme: "Тема",
       sheetAccent: "Основной цвет",
+      pcLabel: "ПК",
+      noCode: "нет кода",
       themes: { system: "Системная", light: "Светлая", dark: "Тёмная", dynamic: "Динамичная" }
     },
     en: {
@@ -79,6 +81,8 @@
       sheetLanguage: "Language",
       sheetTheme: "Theme",
       sheetAccent: "Accent color",
+      pcLabel: "PC",
+      noCode: "no code",
       themes: { system: "System", light: "Light", dark: "Dark", dynamic: "Dynamic" }
     }
   };
@@ -261,6 +265,13 @@
     return code.split(" ").map(tokenHtml).join(" ");
   }
 
+  /** Вторая строка: код ПК, если кнопок для консоли нет. */
+  function subHtml(cheat) {
+    if (state.platform === "pc" || cheat.ps || cheat.xbox || !cheat.old) return "";
+    var value = cheat.pc ? escapeHtml(cheat.pc) : t("noCode");
+    return '<span class="code-sub">' + t("pcLabel") + ": " + value + "</span>";
+  }
+
   /** Пометка: кода нет на PS3 и Xbox 360. */
   function noteHtml(cheat) {
     if (!cheat.old) return "";
@@ -285,7 +296,7 @@
             '<button class="card" data-code="' + escapeHtml(codeFor(cheat)) + '">' +
               "<h3>" + escapeHtml(cheatTitle(cheat)) + "</h3>" +
               "<p>" + escapeHtml(cheatDesc(cheat)) + "</p>" +
-              '<div class="code">' + codeHtml(cheat) + noteHtml(cheat) + "</div>" +
+              '<div class="code">' + codeHtml(cheat) + subHtml(cheat) + noteHtml(cheat) + "</div>" +
             "</button>" +
             '<button class="star" data-fav="' + key + '" aria-pressed="' +
               (state.favs[key] ? "true" : "false") + '" aria-label="' + escapeHtml(t("favorites")) + '">' +

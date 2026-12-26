@@ -219,6 +219,15 @@ body {
   word-break: break-word;
 }
 
+/* Дополнительная строка: код ПК */
+.code-sub {
+  flex-basis: 100%;
+  font-family: "Roboto", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
 /* Пометка в строке кода */
 .code-note {
   margin-left: auto;
