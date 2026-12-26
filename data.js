@@ -319,6 +319,8 @@ var CHEATS = {
       de: "Spawns a Dodo seaplane. First complete the Sea Plane random event.",
       phone: "1-999-398-4628",
       pc: "EXTINCT",
+      ps: "□ R1 □ R1 ← ← R1 L1 □ →",
+      xbox: "X RB X RB ← ← RB LB X →",
       onlyPhone: true,
       old: true
     },
@@ -329,6 +331,8 @@ var CHEATS = {
       de: "Spawns the Duke O'Death. First complete the Duel random event.",
       phone: "1-999-332-84227",
       pc: "DEATHCAR",
+      ps: "△ R1 △ R1 → ← R1 L1 △ →",
+      xbox: "Y RB Y RB → ← RB LB Y →",
       onlyPhone: true,
       old: true
     },
@@ -339,6 +343,8 @@ var CHEATS = {
       de: "Spawns the Kraken submarine. First photograph all 20 animals.",
       phone: "1-999-282-2537",
       pc: "BUBBLES",
+      ps: "R2 ← L2 → → R1 L1 □ →",
+      xbox: "RT ← LT → → RB LB X →",
       onlyPhone: true,
       old: true
     }
