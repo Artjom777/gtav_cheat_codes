@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Коды ГТА V</string>
+    <color name="bg">#0b0b0d</color>
+    <color name="icon_bg">#a9c1f2</color>
+</resources>

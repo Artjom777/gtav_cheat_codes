@@ -97,6 +97,11 @@
   }
 
   function copy(text) {
+    if (window.Android && typeof window.Android.copy === "function") {
+      window.Android.copy(text);
+      showToast("Код скопирован");
+      return;
+    }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(
         function () { showToast("Код скопирован"); },
